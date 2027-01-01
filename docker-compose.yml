@@ -1,0 +1,12 @@
+services:
+  ai-video-workbench:
+    build: .
+    container_name: ai-video-workbench
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./data:/app/data
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped

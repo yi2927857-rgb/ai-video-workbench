@@ -1,0 +1,12 @@
+node_modules
+dist
+data
+artifacts
+release
+.env
+.env.*
+!.env.example
+*.log
+*.zip
+.git
+.playwright-mcp
