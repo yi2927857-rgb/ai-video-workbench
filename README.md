@@ -55,13 +55,12 @@
 
 ## 🚀 保姆级快速上手教程（零代码门槛）
 
-### 方式一：Windows 一键启动（最推荐，不懂代码也能用）
+### 方式一：Windows 免安装一键启动（最推荐，不懂代码也能用）
 
-1. 如果电脑还没有安装 Node.js，请先安装 **Node.js 22 LTS**（官网：https://nodejs.org/，一路下一步即可）。  
-   *（如果你下载的是 GitHub Releases 里的 Windows 免安装便携包，直接解压即可，无需额外配置）*
-2. 下载本项目代码并解压到任意目录。
-3. 双击根目录下的 **`一键启动.bat`**。
-4. 首次运行会自动安装依赖并构建页面，完成后自动在浏览器打开 **`http://127.0.0.1:3001`**。
+1. 前往 [**Releases 页面下载最新 `ai-video-workbench-win-portable.zip`**](https://github.com/yi2927857-rgb/ai-video-workbench/releases/latest)（已内嵌 Node.js 22 运行时，**无需安装任何编程环境**）。  
+   *（如果直接下载源码压缩包，请先安装 [Node.js 22 LTS](https://nodejs.org/)，一路下一步即可）*
+2. 解压到任意目录，双击 **`一键启动.bat`**。
+3. 自动启动本地服务并打开浏览器 **`http://127.0.0.1:3001`**。
 
 ### 方式二：macOS / Linux 一键启动
 

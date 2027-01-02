@@ -1,0 +1,80 @@
+name: Build & Publish Windows Portable Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build Windows portable ZIP with bundled Node.js
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File scripts/build-portable-zip.ps1 -BundleNode
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $zip = "release/ai-video-workbench-win-portable.zip"
+          $notes = @"
+          ## 🎬 AI 视频工作台 $tag（Windows 免安装便携版）
+
+          专为 **AI 短剧与视频创作者** 打造的开源本地 **AI 视频无限画布工作台**。
+
+          ### ⚡ 零代码 30 秒上手（Windows 免安装）
+          1. 下载下方附件 **``ai-video-workbench-win-portable.zip``**（已内嵌 Node.js 22 运行时与前端构建产物，**无需安装任何编程环境**）。
+          2. 解压到任意文件夹，双击 **``一键启动.bat``**。
+          3. 浏览器自动打开 ``http://127.0.0.1:3001``，点击右上角 **「API 设置」** 填入任意中转站或官方 API Key 即可开用。
+
+          ---
+
+          ### 🔥 稳定高性价比 AI 视频 API 中转 · GitHub 专属福利
+          还没有稳定便宜的视频模型 API？我们提供自用同源的多模型中转通道：
+          - **Seedance 2.5 / 2.0**：通道稳定、高性价比，适合短剧批量出片
+          - **可灵（Kling） / Magi**：热门视频模型一站式对接
+          - 🎁 **免费测试额度**：发送邮件至 **``gaoyugao48@gmail.com``**（备注 ``GitHub``），即可免费领取 **10s Seedance 2.5 测试额度** 与专属接入信息！
+
+          ---
+
+          ### 📄 协议说明
+          - Copyright (c) 2026 李英伟 · 采用 **PolyForm Noncommercial License 1.0.0**。
+          - 个人与非商业创作完全免费；商业使用、SaaS 托管或二次封装授权请联系 **``gaoyugao48@gmail.com``**。
+          "@
+          $notesFile = Join-Path $env:RUNNER_TEMP "release-notes.md"
+          Set-Content -Path $notesFile -Value $notes -Encoding UTF8
+
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release edit $tag --title "$tag - AI 视频工作台（Windows 免安装便携版）" --notes-file $notesFile --draft=false --latest
+            gh release upload $tag $zip --clobber
+          } else {
+            gh release create $tag $zip --title "$tag - AI 视频工作台（Windows 免安装便携版）" --notes-file $notesFile --latest
+          }
